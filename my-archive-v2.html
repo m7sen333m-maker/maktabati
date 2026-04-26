@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>مكتبتي</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #13131a;
+    --surface2: #1c1c28;
+    --border: #2a2a3d;
+    --accent: #6c63ff;
+    --accent2: #ff6584;
+    --accent3: #43e97b;
+    --text: #e8e8f0;
+    --text2: #8888aa;
+    --gold: #f7c948;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Tajawal', sans-serif;
+    min-height: 100vh;
+  }
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse at 20% 20%, rgba(108,99,255,0.08) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 80%, rgba(255,101,132,0.06) 0%, transparent 50%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* LOGIN SCREEN */
+  #login-screen {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    background: var(--bg);
+  }
+  .login-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 1.5rem;
+    padding: 3rem 2.5rem;
+    text-align: center;
+    max-width: 380px;
+    width: 90%;
+    animation: fadeUp 0.6s ease;
+  }
+  .login-logo { font-size: 3rem; margin-bottom: 0.5rem; }
+  .login-title {
+    font-size: 2rem;
+    font-weight: 900;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 0.5rem;
+  }
+  .login-sub { color: var(--text2); font-size: 0.95rem; margin-bottom: 2.5rem; }
+  .btn-google {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.8rem;
+    width: 100%;
+    background: white;
+    color: #333;
+    border: none;
+    border-radius: 0.8rem;
+    padding: 0.9rem 1.5rem;
+    font-family: 'Tajawal', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .btn-google:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(0,0,0,0.3); }
+  .btn-google img { width: 22px; height: 22px; }
+  .login-note { color: var(--text2); font-size: 0.8rem; margin-top: 1.5rem; }
+
+  /* MAIN APP */
+  #app { display: none; }
+  .container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem;
+    position: relative;
+    z-index: 1;
+  }
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 2rem;
+    flex-wrap: wrap;
+    gap: 1rem;
+    animation: fadeDown 0.8s ease;
+  }
+  .header-left {}
+  .logo {
+    font-size: 2rem;
+    font-weight: 900;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .tagline { color: var(--text2); font-size: 0.85rem; }
+  .user-info {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 2rem;
+    padding: 0.5rem 1rem;
+  }
+  .user-avatar {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+  .user-name { font-size: 0.85rem; color: var(--text2); }
+  .btn-logout {
+    background: none;
+    border: none;
+    color: var(--accent2);
+    cursor: pointer;
+    font-size: 0.8rem;
+    font-family: 'Tajawal', sans-serif;
+    padding: 0.2rem 0.5rem;
+    border-radius: 0.4rem;
+    transition: background 0.2s;
+  }
+  .btn-logout:hover { background: rgba(255,101,132,0.1); }
+
+  .stats {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    margin-bottom: 2rem;
+    flex-wrap: wrap;
+  }
+  .stat-pill {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 2rem;
+    padding: 0.4rem 1rem;
+    font-size: 0.85rem;
+    color: var(--text2);
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  .stat-pill span { color: var(--text); font-weight: 700; }
+
+  .add-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 1.2rem;
+    padding: 1.5rem;
+    margin-bottom: 2rem;
+    transition: border-color 0.3s;
+    animation: fadeUp 0.8s ease 0.1s both;
+  }
+  .add-box:focus-within { border-color: var(--accent); }
+  .add-box-title { font-size: 0.9rem; color: var(--text2); margin-bottom: 1rem; font-weight: 500; }
+  .input-row { display: flex; gap: 0.8rem; margin-bottom: 1rem; flex-wrap: wrap; }
+  textarea {
+    flex: 1;
+    min-width: 200px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 0.8rem;
+    padding: 0.9rem 1rem;
+    color: var(--text);
+    font-family: 'Tajawal', sans-serif;
+    font-size: 0.95rem;
+    resize: none;
+    height: 80px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  textarea:focus { border-color: var(--accent); }
+  textarea::placeholder { color: var(--text2); }
+  .btn-add {
+    background: linear-gradient(135deg, var(--accent), #8b83ff);
+    border: none;
+    border-radius: 0.8rem;
+    padding: 0 1.5rem;
+    color: white;
+    font-family: 'Tajawal', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.2s, opacity 0.2s;
+    white-space: nowrap;
+    min-height: 80px;
+  }
+  .btn-add:hover { transform: translateY(-2px); opacity: 0.9; }
+  .btn-add:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+  .ai-status { display: none; align-items: center; gap: 0.6rem; color: var(--accent); font-size: 0.88rem; margin-top: 0.5rem; }
+  .ai-status.show { display: flex; }
+  .dot-wave { display: flex; gap: 3px; }
+  .dot-wave span { width: 5px; height: 5px; background: var(--accent); border-radius: 50%; animation: wave 1.2s infinite; }
+  .dot-wave span:nth-child(2) { animation-delay: 0.2s; }
+  .dot-wave span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes wave { 0%, 80%, 100% { transform: translateY(0); } 40% { transform: translateY(-6px); } }
+
+  .controls { display: flex; gap: 0.8rem; margin-bottom: 1.5rem; flex-wrap: wrap; animation: fadeUp 0.8s ease 0.2s both; }
+  .search-wrap { flex: 1; min-width: 200px; position: relative; }
+  .search-icon { position: absolute; right: 1rem; top: 50%; transform: translateY(-50%); color: var(--text2); }
+  input[type="search"] {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 0.8rem;
+    padding: 0.75rem 2.8rem 0.75rem 1rem;
+    color: var(--text);
+    font-family: 'Tajawal', sans-serif;
+    font-size: 0.95rem;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  input[type="search"]:focus { border-color: var(--accent); }
+  input[type="search"]::placeholder { color: var(--text2); }
+  .filter-pills { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; }
+  .pill {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 2rem;
+    padding: 0.45rem 1rem;
+    font-size: 0.82rem;
+    color: var(--text2);
+    cursor: pointer;
+    font-family: 'Tajawal', sans-serif;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+  .pill:hover, .pill.active { background: var(--accent); border-color: var(--accent); color: white; }
+
+  .items-grid { display: grid; gap: 1rem; animation: fadeUp 0.8s ease 0.3s both; }
+  .item-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 1rem;
+    padding: 1.2rem;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+    animation: cardIn 0.4s ease;
+  }
+  .item-card::before {
+    content: '';
+    position: absolute;
+    top: 0; right: 0;
+    width: 3px;
+    height: 100%;
+    border-radius: 0 1rem 1rem 0;
+  }
+  .item-card[data-type="ملاحظة"]::before { background: var(--gold); }
+  .item-card[data-type="تيك توك"]::before { background: var(--accent2); }
+  .item-card[data-type="ملف"]::before { background: var(--accent3); }
+  .item-card[data-type="رابط"]::before { background: var(--accent); }
+  .item-card[data-type="أخرى"]::before { background: var(--text2); }
+  .item-card:hover { transform: translateY(-3px); border-color: rgba(108,99,255,0.4); box-shadow: 0 8px 30px rgba(108,99,255,0.1); }
+  .item-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; margin-bottom: 0.6rem; }
+  .item-type-badge {
+    display: flex; align-items: center; gap: 0.3rem;
+    font-size: 0.75rem; font-weight: 700;
+    padding: 0.2rem 0.6rem;
+    border-radius: 2rem;
+    white-space: nowrap; flex-shrink: 0;
+  }
+  [data-type="ملاحظة"] .item-type-badge { background: rgba(247,201,72,0.15); color: var(--gold); }
+  [data-type="تيك توك"] .item-type-badge { background: rgba(255,101,132,0.15); color: var(--accent2); }
+  [data-type="ملف"] .item-type-badge { background: rgba(67,233,123,0.15); color: var(--accent3); }
+  [data-type="رابط"] .item-type-badge { background: rgba(108,99,255,0.15); color: var(--accent); }
+  [data-type="أخرى"] .item-type-badge { background: rgba(136,136,170,0.15); color: var(--text2); }
+  .item-content { font-size: 0.95rem; line-height: 1.6; color: var(--text); flex: 1; }
+  .item-summary { font-size: 0.82rem; color: var(--text2); margin-top: 0.5rem; line-height: 1.5; font-style: italic; }
+  .item-tags { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-top: 0.8rem; }
+  .tag { background: var(--surface2); border: 1px solid var(--border); border-radius: 2rem; padding: 0.2rem 0.6rem; font-size: 0.75rem; color: var(--text2); }
+  .item-footer { display: flex; align-items: center; justify-content: space-between; margin-top: 0.8rem; padding-top: 0.8rem; border-top: 1px solid var(--border); }
+  .item-date { font-size: 0.75rem; color: var(--text2); }
+  .btn-delete { background: none; border: none; color: var(--text2); cursor: pointer; font-size: 1rem; padding: 0.2rem 0.5rem; border-radius: 0.4rem; transition: color 0.2s, background 0.2s; }
+  .btn-delete:hover { color: var(--accent2); background: rgba(255,101,132,0.1); }
+
+  .empty-state { text-align: center; padding: 4rem 2rem; color: var(--text2); }
+  .empty-icon { font-size: 3rem; margin-bottom: 1rem; }
+  .empty-state h3 { font-size: 1.1rem; margin-bottom: 0.5rem; color: var(--text); }
+
+  .loading { text-align: center; padding: 3rem; color: var(--text2); }
+  .loading-spin { font-size: 2rem; animation: spin 1s linear infinite; display: block; margin-bottom: 1rem; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  @keyframes fadeDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes cardIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login-screen">
+  <div class="login-box">
+    <div class="login-logo">📚</div>
+    <div class="login-title">مكتبتي</div>
+    <div class="login-sub">أرشيفك الشخصي الذكي — كل شي في مكان واحد</div>
+    <button class="btn-google" onclick="signInWithGoogle()">
+      <img src="https://www.google.com/favicon.ico" alt="Google">
+      تسجيل الدخول بـ Google
+    </button>
+    <div class="login-note">بياناتك محفوظة على حسابك فقط 🔒</div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <div class="container">
+    <header>
+      <div class="header-left">
+        <div class="logo">📚 مكتبتي</div>
+        <div class="tagline">أرشيفك الشخصي الذكي</div>
+      </div>
+      <div class="user-info">
+        <img class="user-avatar" id="user-avatar" src="" alt="">
+        <span class="user-name" id="user-name"></span>
+        <button class="btn-logout" onclick="signOut()">خروج</button>
+      </div>
+    </header>
+
+    <div class="stats">
+      <div class="stat-pill">🗂️ الكل: <span id="total-count">0</span></div>
+      <div class="stat-pill">📝 ملاحظات: <span id="notes-count">0</span></div>
+      <div class="stat-pill">🎵 تيك توك: <span id="tiktok-count">0</span></div>
+      <div class="stat-pill">📁 ملفات: <span id="files-count">0</span></div>
+    </div>
+
+    <div class="add-box">
+      <div class="add-box-title">✨ أضف محتوى جديد — الذكاء الاصطناعي يصنفه تلقائياً</div>
+      <div class="input-row">
+        <textarea id="content-input" placeholder="الصق رابط تيك توك، أو اكتب ملاحظة، أو اذكر اسم ملف..."></textarea>
+        <button class="btn-add" id="add-btn" onclick="addItem()">➕ أضف</button>
+      </div>
+      <div class="ai-status" id="ai-status">
+        <div class="dot-wave"><span></span><span></span><span></span></div>
+        الذكاء الاصطناعي يحلل ويصنف...
+      </div>
+    </div>
+
+    <div class="controls">
+      <div class="search-wrap">
+        <span class="search-icon">🔍</span>
+        <input type="search" id="search-input" placeholder="ابحث في مكتبتك..." oninput="renderItems()">
+      </div>
+      <div class="filter-pills">
+        <button class="pill active" onclick="setFilter('الكل', this)">الكل</button>
+        <button class="pill" onclick="setFilter('ملاحظة', this)">📝 ملاحظات</button>
+        <button class="pill" onclick="setFilter('تيك توك', this)">🎵 تيك توك</button>
+        <button class="pill" onclick="setFilter('ملف', this)">📁 ملفات</button>
+        <button class="pill" onclick="setFilter('رابط', this)">🔗 روابط</button>
+        <button class="pill" onclick="setFilter('أخرى', this)">📌 أخرى</button>
+      </div>
+    </div>
+
+    <div class="items-grid" id="items-grid">
+      <div class="loading"><span class="loading-spin">⏳</span>جاري التحميل...</div>
+    </div>
+  </div>
+</div>
+
+<!-- Firebase -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/12.12.1/firebase-app.js";
+  import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut as fbSignOut } from "https://www.gstatic.com/firebasejs/12.12.1/firebase-auth.js";
+  import { getFirestore, collection, addDoc, deleteDoc, doc, onSnapshot, query, orderBy } from "https://www.gstatic.com/firebasejs/12.12.1/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyD7Yq5ChqXBJkzeaP_rfcgajh9af3l5LBY",
+    authDomain: "maktabati-e063b.firebaseapp.com",
+    projectId: "maktabati-e063b",
+    storageBucket: "maktabati-e063b.firebasestorage.app",
+    messagingSenderId: "407225049800",
+    appId: "1:407225049800:web:53055f32589c3295527bfd",
+    measurementId: "G-MNZB7R0TBK"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+
+  let currentUser = null;
+  let items = [];
+  let activeFilter = 'الكل';
+  let unsubscribe = null;
+
+  const TYPE_ICONS = { 'ملاحظة':'📝', 'تيك توك':'🎵', 'ملف':'📁', 'رابط':'🔗', 'أخرى':'📌' };
+
+  // Auth state
+  onAuthStateChanged(auth, user => {
+    if (user) {
+      currentUser = user;
+      document.getElementById('login-screen').style.display = 'none';
+      document.getElementById('app').style.display = 'block';
+      document.getElementById('user-name').textContent = user.displayName?.split(' ')[0] || 'مرحباً';
+      document.getElementById('user-avatar').src = user.photoURL || '';
+      loadItems();
+    } else {
+      currentUser = null;
+      document.getElementById('login-screen').style.display = 'flex';
+      document.getElementById('app').style.display = 'none';
+      if (unsubscribe) unsubscribe();
+    }
+  });
+
+  window.signInWithGoogle = async () => {
+    const provider = new GoogleAuthProvider();
+    try { await signInWithPopup(auth, provider); }
+    catch(e) { alert('حدث خطأ في تسجيل الدخول، حاول مرة ثانية'); }
+  };
+
+  window.signOut = async () => {
+    if (unsubscribe) unsubscribe();
+    await fbSignOut(auth);
+  };
+
+  function loadItems() {
+    const q = query(collection(db, `users/${currentUser.uid}/items`), orderBy('createdAt', 'desc'));
+    unsubscribe = onSnapshot(q, snap => {
+      items = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      updateStats();
+      renderItems();
+    });
+  }
+
+  function updateStats() {
+    document.getElementById('total-count').textContent = items.length;
+    document.getElementById('notes-count').textContent = items.filter(i=>i.type==='ملاحظة').length;
+    document.getElementById('tiktok-count').textContent = items.filter(i=>i.type==='تيك توك').length;
+    document.getElementById('files-count').textContent = items.filter(i=>i.type==='ملف').length;
+  }
+
+  window.setFilter = (f, el) => {
+    activeFilter = f;
+    document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+    el.classList.add('active');
+    renderItems();
+  };
+
+  window.renderItems = () => {
+    const grid = document.getElementById('items-grid');
+    const query2 = document.getElementById('search-input').value.toLowerCase();
+    let filtered = items.filter(item => {
+      const matchFilter = activeFilter === 'الكل' || item.type === activeFilter;
+      const matchSearch = !query2 ||
+        item.content?.toLowerCase().includes(query2) ||
+        item.summary?.toLowerCase().includes(query2) ||
+        (item.tags||[]).some(t => t.toLowerCase().includes(query2));
+      return matchFilter && matchSearch;
+    });
+
+    if (filtered.length === 0) {
+      grid.innerHTML = `<div class="empty-state"><div class="empty-icon">${query2?'🔍':'📭'}</div><h3>${query2?'ما فيه نتائج':'مكتبتك فاضية'}</h3><p>${query2?'جرب كلمة ثانية':'أضف أول محتوى لك من فوق ☝️'}</p></div>`;
+      return;
+    }
+
+    grid.innerHTML = filtered.map(item => `
+      <div class="item-card" data-type="${item.type}">
+        <div class="item-header">
+          <div class="item-content">${escapeHtml(item.content)}</div>
+          <span class="item-type-badge">${TYPE_ICONS[item.type]||'📌'} ${item.type}</span>
+        </div>
+        ${item.summary ? `<div class="item-summary">💡 ${escapeHtml(item.summary)}</div>` : ''}
+        ${item.tags?.length ? `<div class="item-tags">${item.tags.map(t=>`<span class="tag">#${t}</span>`).join('')}</div>` : ''}
+        <div class="item-footer">
+          <span class="item-date">🕒 ${item.date}</span>
+          <button class="btn-delete" onclick="deleteItem('${item.id}')">🗑️</button>
+        </div>
+      </div>
+    `).join('');
+  };
+
+  window.deleteItem = async (id) => {
+    await deleteDoc(doc(db, `users/${currentUser.uid}/items`, id));
+  };
+
+  window.addItem = async () => {
+    const input = document.getElementById('content-input');
+    const content = input.value.trim();
+    if (!content || !currentUser) return;
+
+    const btn = document.getElementById('add-btn');
+    const status = document.getElementById('ai-status');
+    btn.disabled = true;
+    status.classList.add('show');
+
+    let type = 'أخرى', summary = '', tags = [];
+
+    try {
+      const response = await fetch("https://api.anthropic.com/v1/messages", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          model: "claude-sonnet-4-20250514",
+          max_tokens: 1000,
+          messages: [{ role: "user", content: `أنت مساعد ذكي لأرشفة المحتوى. حلل هذا المحتوى وأرجع JSON فقط بدون أي شرح أو backticks.\n\nالمحتوى: "${content}"\n\nأرجع:\n{\n  "type": "ملاحظة أو تيك توك أو ملف أو رابط أو أخرى",\n  "summary": "ملخص مفيد بجملة عربية",\n  "tags": ["وسم1","وسم2","وسم3"]\n}\n\nالقواعد:\n- تيك توك: يحتوي tiktok أو vm.tiktok\n- ملف: يذكر امتداد مثل pdf, docx, jpg\n- رابط: يحتوي http أو www وليس تيك توك\n- ملاحظة: نص أو فكرة\n- الوسوم عربية ومختصرة` }]
+        })
+      });
+      const data = await response.json();
+      const text = data.content.map(c=>c.text||'').join('').replace(/```json|```/g,'').trim();
+      const ai = JSON.parse(text);
+      type = ai.type || 'أخرى';
+      summary = ai.summary || '';
+      tags = ai.tags || [];
+    } catch(e) {
+      type = detectType(content);
+    }
+
+    await addDoc(collection(db, `users/${currentUser.uid}/items`), {
+      content, type, summary, tags,
+      date: new Date().toLocaleDateString('ar-SA', { year:'numeric', month:'short', day:'numeric', hour:'2-digit', minute:'2-digit' }),
+      createdAt: Date.now()
+    });
+
+    input.value = '';
+    btn.disabled = false;
+    status.classList.remove('show');
+  };
+
+  function detectType(content) {
+    if (/tiktok|vm\.tiktok/i.test(content)) return 'تيك توك';
+    if (/\.(pdf|docx|xlsx|jpg|png|mp4|zip)/i.test(content)) return 'ملف';
+    if (/https?:\/\/|www\./i.test(content)) return 'رابط';
+    return 'ملاحظة';
+  }
+
+  function escapeHtml(str='') {
+    return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    document.getElementById('content-input')?.addEventListener('keydown', e => {
+      if (e.key === 'Enter' && e.ctrlKey) window.addItem();
+    });
+  });
+</script>
+</body>
+</html>
